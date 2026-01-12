@@ -102,36 +102,28 @@ def handle_message(event):
     print(f"[MSG] Received: {user_message} (from: {user_id})")
     
     try:
-        # Handle commands
-        if user_message == "#1" or "available" in user_message.lower() or "query" in user_message.lower():
+        # Only respond to #查空堂 command
+        if user_message == "#查空堂":
             reply_message = handle_course_query()
-        elif user_message == "help" or user_message == "?" or user_message.lower() == "commands":
-            reply_message = create_help_message()
+            
+            # Reply message
+            line_bot_api.reply_message(
+                event.reply_token,
+                reply_message
+            )
+            
+            print(f"[OK] Message replied")
         else:
-            reply_message = create_welcome_message()
-        
-        # Reply message
-        line_bot_api.reply_message(
-            event.reply_token,
-            reply_message
-        )
-        
-        print(f"[OK] Message replied")
+            # Ignore all other messages (no reply)
+            print(f"[INFO] Message ignored (not #查空堂 command)")
         
     except Exception as e:
         print(f"[ERROR] Error handling message: {e}")
         traceback.print_exc()
-        
-        # Reply error message
-        try:
-            error_msg = TextSendMessage(text="Sorry, system error occurred. Please try again later.")
-            line_bot_api.reply_message(event.reply_token, error_msg)
-        except:
-            pass
 
 
 def handle_course_query():
-    """Handle course query (#1 command)"""
+    """Handle course query (#查空堂 command)"""
     print("[INFO] Executing course query...")
     
     try:
@@ -158,28 +150,6 @@ def handle_course_query():
         return TextSendMessage(text=f"Query failed. Please try again later.\nError: {str(e)}")
 
 
-def create_welcome_message():
-    """Create welcome message"""
-    welcome_text = """👋 Welcome to MueSu Pilates LINE Bot
-
-📋 Available Commands:
-#1 - Query available course slots
-
-💡 Tips:
-Send #1 or 'available' or 'query' to check courses
-
-Teachers: Gina, Rita, Lia
-Query Range: Today to next month's end"""
-    
-    return TextSendMessage(text=welcome_text)
-
-
-def create_help_message():
-    """Create help message"""
-    return create_welcome_message()
-
-
-@app.route("/", methods=['GET'])
 def index():
     """Homepage"""
     return """
@@ -204,10 +174,11 @@ def index():
             <div class="info">
                 <p><strong>Features:</strong></p>
                 <ul>
-                    <li>#1 - Query available course slots</li>
+                    <li>#查空堂 - Query available course slots</li>
                 </ul>
                 <p><strong>Query Range:</strong> From today to the last day of next month</p>
                 <p><strong>Teachers:</strong> Gina, Rita, Lia</p>
+                <p><strong>Note:</strong> Bot only responds to #查空堂 command. All other messages are ignored.</p>
             </div>
         </div>
     </body>
